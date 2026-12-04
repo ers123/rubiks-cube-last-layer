@@ -13,7 +13,7 @@ export function FormulaQuestion({ name, seq }: { name: string; seq: string }) {
   return (
     <form className="lesson" onSubmit={(event) => {
       event.preventDefault()
-      const normalized = answer.trim().toUpperCase().replace(/[′’]/g, "'").replace(/\s+/g, '')
+      const normalized = answer.trim().replace(/[′’]/g, "'").replace(/Rw/g, 'r').replace(/[ufldbs]/g, (move) => move.toUpperCase()).replace(/\s+/g, '')
       const correct = normalized === suffix.replace(/ /g, '')
       setFeedback(correct ? 'correct' : 'wrong')
       setNotice(recordAnswer(`formula:${name}`, correct))
@@ -21,7 +21,7 @@ export function FormulaQuestion({ name, seq }: { name: string; seq: string }) {
       <p>{name} 공식의 뒷부분을 채워 보세요.</p>
       <code className="lesson-formula">{moves.slice(0, split).join(' ')} <span aria-label="빈칸">___</span></code>
       <label htmlFor="formula-answer">빈칸에 들어갈 회전 {moves.length - split}개</label>
-      <input id="formula-answer" value={answer} autoComplete="off" autoCapitalize="characters" spellCheck={false}
+      <input id="formula-answer" value={answer} autoComplete="off" autoCapitalize="none" spellCheck={false}
         onChange={(event) => { setAnswer(event.target.value); setFeedback(null) }} />
       <div className="actions">
         <button type="submit" className="primary" disabled={!answer.trim()}>정답 확인</button>

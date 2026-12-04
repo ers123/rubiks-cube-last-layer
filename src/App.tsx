@@ -14,8 +14,8 @@ import { whyOf } from './cube/why'
 import { observe } from './cube/observe'
 import { netOf, netToCube } from './cube/cases'
 import { createSolvedCube, cloneCube, applyMove, parseMoves, COLOR_FACE_ORDER, type Color, type Cube, type Move } from './cube/model'
-import { lastLayerFormulas, solveCompleteLastLayer } from './cube/completeLastLayer'
-import { isLastLayerSolved, solveLastLayer, type Solution } from './cube/solver'
+import { beginnerFormulas, solveBeginner } from './cube/beginner'
+import { isLastLayerSolved, type Solution } from './cube/solver'
 
 type Screen = 'input' | 'gallery' | 'ask' | 'solve' | 'cross' | 'practice' | 'grip' | 'review' | 'photo'
 
@@ -44,9 +44,9 @@ export default function App() {
     setScreen('cross')
   }
 
-  function showSolution(target: Cube, direct = false) {
+  function showSolution(target: Cube) {
     setCube(target)
-    setSolution(direct ? solveCompleteLastLayer(target) : solveLastLayer(target))
+    setSolution(solveBeginner(target))
     setCompleted(0)
     lastStepStart.current = null
     setScreen('solve')
@@ -150,7 +150,7 @@ export default function App() {
             <button type="button" className="ghost" onClick={() => setScreen('review')}>오늘의 복습 ({dueQuestions().length})</button>
           </div>
           {fromPhoto && <p role="status">사진에서 읽은 색입니다. 실제 큐브와 비교해 수정한 뒤 해답을 보세요.</p>}
-          <StickerInput cube={cube} palette={palette} colors={colors} onChange={setCube} onSolve={() => { setFromPhoto(false); showSolution(cube, true) }} />
+          <StickerInput cube={cube} palette={palette} colors={colors} onChange={setCube} onSolve={() => { setFromPhoto(false); showSolution(cube) }} />
           <button type="button" className="primary" onClick={() => setScreen('ask')}>
             질문 3개로 좁히기 (추천)
           </button>
@@ -251,6 +251,8 @@ export default function App() {
 
           {solution.steps.length > 0 && (
             <>
+              <p className="sub">윗면 십자 → 윗면 색 → 코너 자리 → 엣지 자리</p>
+              <p className="sub">r은 오른쪽 두 층을 함께 돌리고, S는 앞면과 같은 방향으로 가운데 층을 돌립니다.</p>
               <p className="watch">지금 볼 것 · {watched.look}</p>
               {done && !playing && <p className="ok big" role="status">마지막 층 완성! 🎉</p>}
               {done && !playing && algCount > 0 && (
@@ -276,7 +278,7 @@ export default function App() {
                     <li key={`${s.seq}-${i}`} className={i === completed ? 'cur' : ''}>
                       <button type="button" disabled={playing || i !== completed} onClick={() => void play('next')}>
                         <span className="idx">{i + 1}</span>
-                        <span className="lbl">{s.label}</span>
+                        <span className="lbl">{s.stage}단계 · {s.label}</span>
                         <code>{s.seq}{s.reps > 1 ? ` × ${s.reps}` : ''}</code>
                       </button>
                       <p className="why-what">{why.what}</p>
@@ -303,7 +305,7 @@ export default function App() {
           {algCount > 0 && <section className="alghelp">
             <h2>배워야 할 알고리즘</h2>
             <ul>
-              {lastLayerFormulas.filter(({seq}) => solution.steps.some((step) => step.seq === seq)).map(({ name, seq }) => (
+              {beginnerFormulas.filter(({seq}) => solution.steps.some((step) => step.seq === seq)).map(({ name, seq }) => (
                 <li key={seq}><code>{seq}</code> <span>{name}</span></li>
               ))}
             </ul>

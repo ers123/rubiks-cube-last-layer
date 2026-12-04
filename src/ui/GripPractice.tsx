@@ -1,7 +1,7 @@
 import { useState } from 'react'
 import { lastLayerFormulas } from '../cube/completeLastLayer'
 import { netOf } from '../cube/cases'
-import { formulas, gripFaces, gripQuestion, solvesGrip, type GripFace } from '../cube/gripQuiz'
+import { formulas, previousFormulas, gripFaces, gripQuestion, solvesGrip, type GripFace } from '../cube/gripQuiz'
 import type { Color } from '../cube/model'
 import { CaseDiagram } from './CaseDiagram'
 import { COLOR_NAMES } from './cubeColors'
@@ -23,13 +23,13 @@ export function GripPractice({ colors, palette, review, onBack }: {
   const [notice, setNotice] = useState('')
   const key = questions[position]
   const [mode, name] = key?.split(':') ?? []
-  const index = formulas.findIndex((formula) => formula.name === name)
-  const target = formulas[index]
-  const recalled = lastLayerFormulas.find((formula) => formula.name === name)
-  const cube = mode === 'grip' && target ? gripQuestion(index) : null
+  const choices = formulas.some((formula) => formula.name === name) ? formulas : previousFormulas
+  const target = choices.find((formula) => formula.name === name)
+  const recalled = [...formulas, ...lastLayerFormulas].find((formula) => formula.name === name)
+  const cube = mode === 'grip' && target ? gripQuestion(target) : null
 
   function grade() {
-    if (!cube || !front || !choice) return
+    if (!cube || !target || !front || !choice) return
     const correct = solvesGrip(cube, front, choice)
     setNotice(recordAnswer(key, correct))
     setFeedback(correct ? 'correct' : 'wrong')
@@ -63,11 +63,11 @@ export function GripPractice({ colors, palette, review, onBack }: {
           <label htmlFor="grip-formula">사용할 공식</label>
           <select id="grip-formula" value={choice} disabled={Boolean(feedback)} onChange={(event) => setChoice(event.target.value)}>
             <option value="">공식 선택</option>
-            {formulas.map(({ name, seq }) => <option key={name} value={seq}>{name}</option>)}
+            {choices.map(({ name, seq }) => <option key={name} value={seq}>{name}</option>)}
           </select>
           {feedback ? (
             <>
-              <p role="status">{feedback === 'correct' ? '정답이에요!' : `예시 정답은 ${COLOR_NAMES[palette[target.front]]} 앞면과 ${target.name}입니다.`} {notice}</p>
+              <p role="status">{feedback === 'correct' ? '정답이에요!' : `예시 정답은 ${COLOR_NAMES[palette[target!.front]]} 앞면과 ${target!.name}입니다.`} {notice}</p>
               <button type="button" className="primary" onClick={next}>다음 문제</button>
             </>
           ) : <button type="button" className="primary" disabled={!front || !choice} onClick={grade}>정답 확인</button>}

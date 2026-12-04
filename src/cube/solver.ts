@@ -55,6 +55,7 @@ export type SolveStep = {
   reps: number
   /** phase this step belongs to, for UI grouping */
   phase: 'oll' | 'pll'
+  stage?: number
   /** slots to visually highlight while this step is running */
   focus: Slot[]
 }

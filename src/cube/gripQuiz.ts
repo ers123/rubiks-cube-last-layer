@@ -1,8 +1,10 @@
 import { applyMove, applySequence, cloneCube, createSolvedCube, FACE_DIR, parseMoves, slotFromIndex, slotIndex, type Color, type Cube, type Vec3 } from './model'
+import { beginnerFormulas } from './beginner'
 import { ALG, isLastLayerSolved } from './solver'
 
 export const gripFaces = ['F', 'R', 'B', 'L'] as const
-export const formulas = [
+export const formulas = beginnerFormulas
+export const previousFormulas = [
   { name: 'Sune', seq: ALG.sune, front: 'R' },
   { name: 'Anti-Sune', seq: ALG.antiSune, front: 'L' },
   { name: 'Niklas', seq: ALG.niklas, front: 'B' },
@@ -30,8 +32,7 @@ function rotateGrip(cube: Cube, turns: number): Cube {
   return result
 }
 
-export function gripQuestion(index: number): Cube {
-  const { seq, front } = formulas[index]
+export function gripQuestion({ seq, front }: { seq: string; front: GripFace }): Cube {
   const cube = createSolvedCube()
   for (const move of parseMoves(seq).reverse()) {
     applyMove(cube, { ...move, amount: move.amount === 1 ? 3 : move.amount === 3 ? 1 : 2 })

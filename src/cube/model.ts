@@ -48,10 +48,18 @@ const rotAbout =
   (v: Vec3): Vec3 =>
     dir === 1 ? rotPos(v, axis) : rotPosInv(v, axis)
 
-const FACE_AXIS: Record<Face, 'x' | 'y' | 'z'> = { R: 'x', L: 'x', U: 'y', D: 'y', F: 'z', B: 'z' }
-const FACE_SIGN: Record<Face, number> = { R: 1, L: -1, U: 1, D: -1, F: 1, B: -1 }
+type TurnFace = Face | 'r' | 'S'
 
-export type Move = { face: Face; amount: 1 | 2 | 3 } // 1=CW, 2=180, 3=CCW
+export const FACE_AXIS: Record<TurnFace, 'x' | 'y' | 'z'> = { R: 'x', L: 'x', U: 'y', D: 'y', F: 'z', B: 'z', r: 'x', S: 'z' }
+export const FACE_SIGN: Record<TurnFace, number> = { R: 1, L: -1, U: 1, D: -1, F: 1, B: -1, r: 1, S: 1 }
+
+export function turnsLayer(face: TurnFace, coordinate: number): boolean {
+  if (face === 'r') return coordinate >= 0
+  if (face === 'S') return coordinate === 0
+  return coordinate === FACE_SIGN[face]
+}
+
+export type Move = { face: TurnFace; amount: 1 | 2 | 3 } // 1=CW, 2=180, 3=CCW
 
 /** Apply a move in place to a cube. Direction is always relative to the face, viewed from outside. */
 export function applyMove(cube: Cube, move: Move): void {
@@ -64,11 +72,10 @@ export function applyMove(cube: Cube, move: Move): void {
   const f = rotAbout(sign === 1 ? -1 : 1, axis)
   const steps = amount === 2 ? 2 : amount === 1 ? 1 : 3
 
-  const layerVal = sign
   for (let i = 0; i < 27; i++) {
     const s = slotFromIndex(i)
     const v = axis === 'x' ? s.x : axis === 'y' ? s.y : s.z
-    if (v !== layerVal) continue
+    if (!turnsLayer(face, v)) continue
     for (const st of cube[i]) {
       for (let k = 0; k < steps; k++) st.dir = f(st.dir)
     }
@@ -80,7 +87,7 @@ export function applyMove(cube: Cube, move: Move): void {
   for (let i = 0; i < 27; i++) {
     const s = slotFromIndex(i)
     const v = axis === 'x' ? s.x : axis === 'y' ? s.y : s.z
-    if (v !== layerVal) {
+    if (!turnsLayer(face, v)) {
       next[i] = cube[i]
       continue
     }
@@ -104,7 +111,7 @@ function rotateSlot(s: Slot, axis: 'x' | 'y' | 'z', f: (v: Vec3) => Vec3): Slot 
   return { x: r.x, y: r.y, z: s.z }
 }
 
-export const TOKEN_RE = /^([URFDLB])([2']?)$/
+export const TOKEN_RE = /^([URFDLBrS])([2']?)$/
 
 export function parseMoves(str: string): Move[] {
   const tokens = str.trim().split(/\s+/).filter(Boolean)
@@ -112,7 +119,7 @@ export function parseMoves(str: string): Move[] {
     const m = TOKEN_RE.exec(t)
     if (!m) throw new Error(`Bad move: "${t}"`)
     const amount: 1 | 2 | 3 = m[2] === '' ? 1 : m[2] === '2' ? 2 : 3
-    return { face: m[1] as Face, amount }
+    return { face: m[1] as TurnFace, amount }
   })
 }
 

@@ -7,6 +7,7 @@ import {
   type Cube,
   type Vec3,
   type Move,
+  FACE_AXIS, FACE_SIGN, turnsLayer,
   type Slot,
 } from '../cube/model'
 
@@ -29,8 +30,7 @@ type Props = {
   onUnavailable?: () => void
 }
 
-const FACE_AXIS: Record<string, 'x' | 'y' | 'z'> = { R: 'x', L: 'x', U: 'y', D: 'y', F: 'z', B: 'z' }
-const FACE_SIGN: Record<string, number> = { R: 1, L: -1, U: 1, D: -1, F: 1, B: -1 }
+
 
 /** How far the cube has to turn for one unit of `amount`. */
 const DIR_ANGLE: Record<number, number> = { 1: 1, 2: 2, 3: -1 }
@@ -189,7 +189,7 @@ export const CubeView = forwardRef<CubeViewHandle, Props>(function CubeView(
           for (let i = 0; i < 27; i++) {
             const s = slotFromIndex(i)
             const v = axis === 'x' ? s.x : axis === 'y' ? s.y : s.z
-            if (v === sign) layer.push(groupsRef.current[i])
+            if (turnsLayer(move.face, v)) layer.push(groupsRef.current[i])
           }
 
           const t0 = performance.now()
